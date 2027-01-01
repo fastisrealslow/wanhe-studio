@@ -1,0 +1,24 @@
+name: Studio checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install media runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+      - name: Exercise the video encoder and Chinese font renderer
+        run: |
+          ffmpeg -v error -f lavfi -i color=s=1080x1920:d=1:r=24 -vf "drawtext=font='Noto Sans CJK SC':text='云端验片':x=(w-tw)/2:y=h/2:fontsize=72:fontcolor=white" -c:v libx264 -pix_fmt yuv420p check.mp4
+          ffprobe -v error -show_entries stream=width,height,nb_frames check.mp4
+          test "$(ffprobe -v error -show_entries stream=nb_frames -of csv=p=0 check.mp4)" = 24
