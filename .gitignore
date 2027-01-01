@@ -1,0 +1,13 @@
+*.pyc
+__pycache__/
+.env*
+*.cookie*
+*credentials*
+*.pem
+.venv/
+.cache/
+.pytest_cache/
+build/
+data/
+*.log
+.DS_Store
