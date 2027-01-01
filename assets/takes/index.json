@@ -2,21 +2,25 @@
   {
     "file": "cut0.mp4",
     "frames": 88,
-    "sha256": "9aa10e12a55b4f9b47c357cac1c962d7a00c92655cd56b3579b537e160b5a2b2"
+    "sha256": "9aa10e12a55b4f9b47c357cac1c962d7a00c92655cd56b3579b537e160b5a2b2",
+    "take": "studio-camera"
   },
   {
     "file": "cut1.mp4",
     "frames": 81,
-    "sha256": "024768f86460dd2770075f46cab215067f30834ffd0eaef1419ca870f5fe5d63"
+    "sha256": "024768f86460dd2770075f46cab215067f30834ffd0eaef1419ca870f5fe5d63",
+    "take": "studio-camera"
   },
   {
     "file": "cut2.mp4",
     "frames": 82,
-    "sha256": "cbf8b4e6843623ad79e60fea12677083aedb57942804de079dccea5c5c1945ba"
+    "sha256": "cbf8b4e6843623ad79e60fea12677083aedb57942804de079dccea5c5c1945ba",
+    "take": "studio-camera"
   },
   {
     "file": "cut3.mp4",
     "frames": 89,
-    "sha256": "76f7dc4ad653497d17d9c51f86fb83122f7247c8d23618f977bea2b1a6777eb3"
+    "sha256": "76f7dc4ad653497d17d9c51f86fb83122f7247c8d23618f977bea2b1a6777eb3",
+    "take": "studio-camera"
   }
 ]

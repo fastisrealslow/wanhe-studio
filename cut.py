@@ -1,4 +1,4 @@
-"""Sentence-aware jump cuts. Keep a continuous voice track and native motion."""
+"""Fixed framing by default. Optional sentence-aware jump cuts. Keep a continuous voice track and native motion."""
 
 import itertools
 import json
@@ -65,6 +65,35 @@ def plan(length, cues, sources, seed):
     return result
 
 
+def continuous(length, sources, seed):
+    """Prefer one full take. Contiguous shards may be joined only by explicit take ID."""
+    groups = {}
+    for src in sources:
+        groups.setdefault(src.get("take", src["file"]), []).append(src)
+    options = [
+        rows for rows in groups.values() if sum(a["frames"] for a in rows) >= length
+    ]
+    require(options, "no uninterrupted take long enough")
+    rng = random.Random(seed)
+    parts = rng.choice(options)
+    start = rng.randint(0, sum(a["frames"] for a in parts) - length)
+    result = []
+    for src in parts:
+        count = src["frames"]
+        if start >= count:
+            start -= count
+            continue
+        frames = min(length, count - start)
+        result.append(
+            dict(file=src["file"], start=start, frames=frames, out=frames, zoom=1)
+        )
+        length -= frames
+        if not length:
+            break
+        start = 0
+    return result
+
+
 def edit(item, folder, media, reader=None):
     validate(item)
     folder = folder.resolve()
@@ -94,7 +123,7 @@ def edit(item, folder, media, reader=None):
     cuts = (
         json.loads(special.read_text())
         if special.exists()
-        else plan(length, cues, sources, key)
+        else continuous(length, sources, key)
     )
     require(
         sum(r["out"] for r in cuts) == length

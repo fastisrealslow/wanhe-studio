@@ -13,6 +13,22 @@ def require(value, code):
         raise ValueError(code)
 
 
+def stability(series):
+    x = np.asarray(series, dtype=np.float32)
+    delta = np.abs(np.diff(x, axis=0))
+    luma = float(np.max(np.abs(np.diff(x.mean(axis=(1, 2))))))
+    jump = float(delta.mean(axis=(1, 2)).max())
+    wall = float(delta[:, :, :13].mean(axis=(1, 2)).max())
+    require(
+        luma < 3.5 and jump < 10 and wall < 7, "flicker, camera jump or unstable edge"
+    )
+    return dict(
+        max_luma_step=round(luma, 3),
+        max_frame_delta=round(jump, 3),
+        max_left_edge_delta=round(wall, 3),
+    )
+
+
 def inspect(folder):
     path = folder / "video.mp4"
     info = json.loads(
@@ -83,10 +99,13 @@ def inspect(folder):
     cap = cv2.VideoCapture(str(path))
     n = 0
     frames = []
+    series = []
     while cap.grab():
+        ok, im = cap.retrieve()
+        require(ok, "decode")
+        scaled = cv2.resize(im, (180, 320), interpolation=cv2.INTER_AREA)
+        series.append(cv2.cvtColor(scaled, cv2.COLOR_BGR2GRAY)[28:197])
         if n % 6 == 0:
-            ok, im = cap.retrieve()
-            require(ok, "decode")
             frames.append(
                 cv2.resize(
                     im[430:880, 160:920], (96, 56), interpolation=cv2.INTER_AREA
@@ -98,6 +117,7 @@ def inspect(folder):
     motion = np.mean(np.abs(np.diff(frames, axis=0)), axis=(1, 2, 3))
     require(np.median(motion) > 0.7 and np.max(motion) < 75, "motion")
     result = dict(
+        **stability(series),
         seconds=round(duration, 3),
         frames=n,
         format="1080x1920 H.264 / AAC 48k",

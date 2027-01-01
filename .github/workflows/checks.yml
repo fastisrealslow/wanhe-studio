@@ -38,7 +38,7 @@ jobs:
         run: |
           .venv/bin/python -u render.py
           mv build neural-test
-      - name: Exercise jump cuts, captions, cover, audio mix and QA
+      - name: Exercise continuous takes, captions, cover, audio mix and QA
         run: .venv/bin/python -u cut.py
       - name: Validate every upload byte against a simulated creator endpoint
         run: .venv/bin/python contract.py
