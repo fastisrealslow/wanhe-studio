@@ -43,7 +43,7 @@ def tc(t):
     return "0:00:%02d.%02d" % (v // 100, v % 100)
 
 
-def titles(folder, cues, duration):
+def titles(folder, cues, duration, camera=False):
     header = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -57,10 +57,8 @@ Style: Label,Noto Sans CJK SC,45,&H12FFFFFF,&H00FFFFFF,&H63302420,&H80000000,-1,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    s = (
-        header
-        + f"Dialogue: 0,0:00:00.00,{tc(duration)},Label,,0,0,0,,AI 生成 · 虚拟人物\n"
-    )
+    disclosure = "AI 配音" if camera else "AI 生成 · 虚拟人物"
+    s = header + f"Dialogue: 0,0:00:00.00,{tc(duration)},Label,,0,0,0,,{disclosure}\n"
     sub = ""
     for j, (a, b, text) in enumerate(cues):
         text = text.rstrip("，。")

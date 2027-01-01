@@ -25,3 +25,18 @@
 ## 来源与边界
 
 使用 [LivePortrait](https://github.com/KlingAIResearch/LivePortrait/blob/main/LICENSE) 的 [ONNX 导出](https://huggingface.co/erivandev/liveportrait-onnx/tree/4062d54195acace9126d3518f64706f0c9f50fa8)、[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 和 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh)。模型由测试步骤按需获取，按各自许可使用。参考 [B 站标注公告](https://www.bilibili.com/opus/1208869908996161576)、[AI 治理公告](https://www.bilibili.com/opus/1065945930120822784) 及 [社区投稿字段示例](https://github.com/kukemc/bili-cli/blob/20427e29d93c68043061946007ad0904003dc63e/src/bili_cli/commands/upload.py#L56-L58)。责任声明与可见角标同时保留。前期脚本拒绝产品推广和医疗承诺。
+
+## 免模型调用费的两种拍法
+
+优先用本人或获授权的成年出镜者。固定机位，竖屏 SDR，双眼靠近画面上三分之一，提早锁定曝光。每段 15 秒，一次只做一个动作。正常讲话，让口罩、发丝、肩膀和呼吸一起变化。避开可识别的个人资料，发布范围、配音和合成处理都需经本人同意。请勿在公开仓库、公开日志、Issue 或测试产物中存放个人素材。
+
+**保留实拍。** 在私有环境中，footage.py 批量导入独立镜头，移除原声和原文件标签。只做尺寸和帧率统一。导入时生成新的独立目录，绝不覆盖已有库。先检查镜头，再把选定的目录作为私有卷的 media/takes。剪辑器按实际语音长度取连续区间，原机位原速度，画面和投稿说明均标注 AI 配音。镜头比台词短就停止。要使用未经处理的本人原声，请另行剪辑，当前路径会去掉录音。
+
+    python footage.py /private/approved /private/camera-candidates --kind camera
+
+**仅提供动作。** 选用原创虚拟人物和获授权的短视频。drive.py 从参考视频提取相对头部姿态及表情，借助 LivePortrait 的三维关键点和特征生成虚拟人物，原声不随画面带入。两组三个数字依次是各自图像中正方形人脸区域的左、上、边长像素。要求正面起始，机位固定，头部始终在框内。不要把裁剪框直接套到其他尺寸。需要 models.py 校验下载的模型。合成结果用 virtual 模式导入，继续保留 AI 虚拟人物标识。
+
+    python drive.py /private/motion.mp4 assets/fixture.jpg /private/outputs/example.mp4 --source-crop 0 74 448 --target-crop 20 78 680
+    python footage.py /private/outputs /private/virtual-candidates --kind virtual
+
+两条路径均无需付费推理服务。CPU 和存储由实际运行环境提供。公共 GitHub Actions 只运行虚构测试素材。代码不包括获取真实人物素材的功能。

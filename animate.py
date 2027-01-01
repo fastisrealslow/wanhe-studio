@@ -108,6 +108,9 @@ class Actor:
         r = 2.1 * sin(0.91 * t + phase) + sin(1.91 * t) - 2.6 * pulse(t, 1.88, 0.49)
         d = self.pose(p, y, r)
         d[:, :, 1] += 0.0019 * env + 0.0025 * sin(t * 2)
+        return self.decode(d, blink)
+
+    def decode(self, d, blink=0.0):
         pair = np.concatenate([self.source.reshape(1, 63), d.reshape(1, 63)], axis=1)
         corr = self.stitch(pair)[0]
         d += corr[:, :63].reshape(1, 21, 3)

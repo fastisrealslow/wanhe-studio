@@ -31,6 +31,14 @@ jobs:
         run: .venv/bin/python -m unittest discover -s tests -v
       - name: Check model integrity and CPU compatibility
         run: .venv/bin/python -u models.py
+      - name: Check motion tracking on a synthetic clip
+        run: |
+          .venv/bin/python - <<'PY'
+          from drive import extract, smooth
+          track,rate=extract('assets/takes/cut0.mp4',(10,39,340))
+          assert smooth(track,rate).shape==(88,69)
+          print('Tracked', len(track), 'frames locally on the runner')
+          PY
       - name: Exercise Mandarin synthesis
         run: .venv/bin/python -u voice.py
       - name: Exercise optional neural motion generation

@@ -79,7 +79,9 @@ def payload(item, filename, cover):
         "cover": cover,
         "tag": "自律,戒色,睡前,生活记录,AI生成",
         "creation_statement": {"id": AI},
-        "desc": "含有AI生成内容。出镜者为原创虚拟角色，画面和声音由 AI 生成。仅分享日常习惯练习，请勿留言个人隐私。",
+        "desc": "含有AI生成内容。真人出镜，声音由 AI 合成。仅分享日常习惯练习，请勿留言个人隐私。"
+        if item.get("camera")
+        else "含有AI生成内容。出镜者为原创虚拟角色，画面和声音由 AI 生成。仅分享日常习惯练习，请勿留言个人隐私。",
         "subtitle": {"open": 0, "lan": ""},
         "videos": [{"filename": filename, "title": item["title"], "desc": ""}],
         "web_os": 1,

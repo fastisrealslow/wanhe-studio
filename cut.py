@@ -108,8 +108,11 @@ def edit(item, folder, media, reader=None):
         y, sr, cues = voice(item["lines"], folder, item["speaker"])
     duration = len(y) / sr
     length = round(duration * FPS)
-    titles(folder, cues, duration)
     sources = json.loads((media / "index.json").read_text())
+    kinds = {s.get("kind", "virtual") for s in sources}
+    require(kinds in ({"camera"}, {"virtual"}), "do not mix source types")
+    camera = kinds == {"camera"}
+    titles(folder, cues, duration, camera=camera)
     checked = {}
     for src in sources:
         path = (media / src["file"]).resolve()
@@ -179,7 +182,9 @@ def edit(item, folder, media, reader=None):
             "-b:a",
             "144k",
             "-metadata",
-            "comment=AI generated fictional adult presenter and synthetic voice",
+            "comment=AI synthetic narration, original camera footage"
+            if camera
+            else "comment=AI generated fictional adult presenter and synthetic voice",
             "-movflags",
             "+faststart",
             "video.mp4",
@@ -197,6 +202,7 @@ def edit(item, folder, media, reader=None):
         [1, 95],
     )
     result = inspect(folder)
+    item["camera"] = camera
     (folder / "preview.json").write_text(
         json.dumps(
             dict(
