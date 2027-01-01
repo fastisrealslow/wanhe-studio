@@ -13,7 +13,7 @@ jobs:
       OMP_NUM_THREADS: 2
       OPENBLAS_NUM_THREADS: 1
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Install CPU media runtime
@@ -26,3 +26,18 @@ jobs:
         run: .venv/bin/python -u models.py
       - name: Exercise Mandarin synthesis
         run: .venv/bin/python -u voice.py
+      - name: Exercise the 3D renderer, captions, cover, audio mix and QA
+        run: .venv/bin/python -u render.py
+      - name: Retain the software integration test preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: studio-preview
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+          path: |
+            build/video.mp4
+            build/sub.srt
+            build/cover.jpg
+            build/preview.json
+            build/qa.json
