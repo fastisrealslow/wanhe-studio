@@ -1,0 +1,54 @@
+name: Cloud publisher (off until enrolled)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Enrollment only checks identity and creates an empty private ledger
+        required: true
+        default: status
+        type: choice
+        options: [status, enroll, publish]
+  schedule:
+    - cron: '17,47 13 * * *'
+    - cron: '17 14 * * *'
+    - cron: '17 15 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: wanhe-publisher
+  cancel-in-progress: false
+jobs:
+  cloud:
+    if: >-
+      github.event.repository.private == true && github.repository == vars.WANHE_PRIVATE_REPO &&
+      github.ref == 'refs/heads/main' &&
+      vars.WANHE_CLOUD_READY == '1' &&
+      (github.event_name == 'workflow_dispatch' || vars.WANHE_LIVE == '1')
+    runs-on: [self-hosted, linux, wanhe-cloud]
+    timeout-minutes: 75
+    environment: wanhe-production
+    env:
+      WANHE_CACHE: /srv/wanhe/cache
+      WANHE_DATA: /srv/wanhe/private
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare trusted dependencies before accessing credentials
+        run: |
+          set -euo pipefail
+          test -d "$WANHE_DATA"
+          test -d "$WANHE_CACHE"
+          python3.12 -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt
+          .venv/bin/python -m unittest discover -s tests
+      - name: Check identity and reconcile, or submit once within the slot
+        env:
+          WANHE_BILI: ${{ secrets.WANHE_BILI }}
+          MODE: ${{ inputs.mode || 'publish' }}
+          ENABLED: ${{ vars.WANHE_LIVE }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" == publish && "$ENABLED" != 1 ]]; then exit 1; fi
+          .venv/bin/python daily.py "$MODE"

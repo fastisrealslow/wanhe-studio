@@ -1,6 +1,11 @@
 name: Studio checks
 on:
   workflow_dispatch:
+    inputs:
+      full_neural_render:
+        description: Also regenerate motion from a synthetic portrait on CPU
+        type: boolean
+        default: false
   push:
     branches: [main]
 permissions:
@@ -8,7 +13,7 @@ permissions:
 jobs:
   linux:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     env:
       OMP_NUM_THREADS: 2
       OPENBLAS_NUM_THREADS: 1
@@ -22,12 +27,21 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
           python3.12 -m venv .venv
           .venv/bin/pip install -q -r requirements.txt
+      - name: Run offline publisher and duplicate prevention tests
+        run: .venv/bin/python -m unittest discover -s tests -v
       - name: Check model integrity and CPU compatibility
         run: .venv/bin/python -u models.py
       - name: Exercise Mandarin synthesis
         run: .venv/bin/python -u voice.py
-      - name: Exercise the 3D renderer, captions, cover, audio mix and QA
-        run: .venv/bin/python -u render.py
+      - name: Exercise optional neural motion generation
+        if: inputs.full_neural_render == true
+        run: |
+          .venv/bin/python -u render.py
+          mv build neural-test
+      - name: Exercise jump cuts, captions, cover, audio mix and QA
+        run: .venv/bin/python -u cut.py
+      - name: Validate every upload byte against a simulated creator endpoint
+        run: .venv/bin/python contract.py
       - name: Retain the software integration test preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -41,3 +55,5 @@ jobs:
             build/cover.jpg
             build/preview.json
             build/qa.json
+            build/mock.json
+            build/cuts.json
